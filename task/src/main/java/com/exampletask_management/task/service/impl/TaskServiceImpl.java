@@ -4,9 +4,16 @@ import com.exampletask_management.task.Entity.Status;
 import com.exampletask_management.task.Entity.Task;
 import com.exampletask_management.task.Entity.User;
 import com.exampletask_management.task.Entity.priority;
+import com.exampletask_management.task.dto.TaskRequestDto;
+import com.exampletask_management.task.dto.TaskResponseDto;
+import com.exampletask_management.task.dto.UserResponseDto;
+import com.exampletask_management.task.exception.ResourceNotFoundException;
 import com.exampletask_management.task.repository.TaskRepository;
 import com.exampletask_management.task.repository.UserRepository;
 import com.exampletask_management.task.service.TaskService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,49 +32,99 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public Task createdTask( Long userid,Task task) {
-        User user = userRepository.findById(userid).get();
+    public TaskResponseDto createdTask(Long userid, TaskRequestDto requestDto) {
+
+        User user = userRepository.findById(userid).orElseThrow(() ->
+                new ResourceNotFoundException("User not found with id: " + userid));
+
+        Task task = new Task();
+        task.setTitle(requestDto.getTitle());
+        task.setDescription(requestDto.getDescription());
+        task.setStatus(requestDto.getStatus());
+        task.setPriority(requestDto.getPriority());
+        task.setDuedate(requestDto.getDuedate());
+
         task.setUser(user);
-                return taskRepository.save(task);
+
+        Task Saveuser = taskRepository.save(task);
+        return mapToResponseDto(Saveuser);
+
     }
 
     @Override
-    public List<Task> getAlltask() {
-        return taskRepository.findAll();
+    public List<TaskResponseDto> getAlltask() {
+        return taskRepository.findAll()
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
+
     }
 
     @Override
-    public Task getTaskById(Long id) {
-        return taskRepository.findById(id).get();
+    public TaskResponseDto getTaskById(Long id) {
+
+        Task task = taskRepository.findById(id).orElseThrow(() ->
+                new ResourceNotFoundException("User not found with id: " + id));
+        return mapToResponseDto(task);
+
     }
 
     @Override
-    public Task UpdateTaskById(Long id, Task task) {
-        Task existingTask = getTaskById(id);
+    public TaskResponseDto UpdateTaskById(Long id, TaskRequestDto requestDto) {
+        Task existingTask = taskRepository.findById(id).orElseThrow(() ->
+                new ResourceNotFoundException("User not found with id: " + id));
 
-        existingTask.setTitle(task.getTitle());
-        existingTask.setDescription(task.getDescription());
-        existingTask.setStatus(task.getStatus());
-        existingTask.setPriority(task.getPriority());
-        existingTask.setDuedate(task.getDuedate());
+        existingTask.setTitle(requestDto.getTitle());
+        existingTask.setDescription(requestDto.getDescription());
+        existingTask.setStatus(requestDto.getStatus());
+        existingTask.setPriority(requestDto.getPriority());
+        existingTask.setDuedate(requestDto.getDuedate());
 
-        return taskRepository.save(existingTask);
+        Task update = taskRepository.save(existingTask);
+
+        return mapToResponseDto(update);
     }
 
     @Override
     public void deleteTask(Long id) {
-        Task existingTask = getTaskById(id);
+        Task existingTask = taskRepository.findById(id).get();
 
-        taskRepository.delete(existingTask);
+       taskRepository.delete(existingTask);
+
+       return;
     }
 
     @Override
-    public List<Task> getTaskByStatus(Status status) {
-        return taskRepository.findByStatus(status);
+    public List<TaskResponseDto> getTaskByStatus(Status status) {
+        return taskRepository.findByStatus(status)
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
     }
 
     @Override
-    public List<Task> getTaskByPriority( priority priority) {
-        return taskRepository.findByPriority(priority);
+    public List<TaskResponseDto> getTaskByPriority( priority priority) {
+      return   taskRepository.findByPriority(priority)
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
     }
-}
+
+    private TaskResponseDto mapToResponseDto(Task task) {
+
+        TaskResponseDto dto = new TaskResponseDto();
+
+        dto.setId(task.getId());
+        dto.setTitle(task.getTitle());
+        dto.setDescription(task.getDescription());
+        dto.setStatus(task.getStatus());
+        dto.setPriority(task.getPriority());
+        dto.setDuedate(task.getDuedate());
+
+        dto.setUserId(task.getUser().getId());
+        dto.setUsername(task.getUser().getName());
+
+        return dto;
+    }}
+
+

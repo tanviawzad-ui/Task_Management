@@ -4,7 +4,11 @@ package com.exampletask_management.task.controller;
 import com.exampletask_management.task.Entity.Status;
 import com.exampletask_management.task.Entity.Task;
 import com.exampletask_management.task.Entity.priority;
+import com.exampletask_management.task.dto.TaskRequestDto;
+import com.exampletask_management.task.dto.TaskResponseDto;
 import com.exampletask_management.task.service.TaskService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,29 +26,27 @@ public class TaskController {
     }
 
     @PostMapping("/{userid}")
-    public ResponseEntity<Task> createdTask(@PathVariable Long userid, @RequestBody Task task){
+    public ResponseEntity<TaskResponseDto> createdTask(@PathVariable Long userid,@Valid @RequestBody TaskRequestDto requestDto){
 
-        Task savedTask =taskService.createdTask(userid,task);
+        TaskResponseDto savedTask =taskService.createdTask(userid,requestDto);
 
-         return new ResponseEntity<Task>(savedTask,HttpStatus.CREATED) ;
+         return new ResponseEntity<TaskResponseDto>(savedTask,HttpStatus.CREATED) ;
     }
 
     @GetMapping
-   public ResponseEntity<List<Task>> getAlltask(){
-
-        List<Task> task = taskService.getAlltask();
-        return  ResponseEntity.ok(task);
+    public ResponseEntity<List<TaskResponseDto>> getAllTask() {
+        return ResponseEntity.ok(taskService.getAlltask());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskUsedById(@PathVariable Long id){
-        Task tasks =taskService.getTaskById(id);
+    public ResponseEntity<TaskResponseDto> getTaskUsedById(@PathVariable Long id){
+        TaskResponseDto tasks =taskService.getTaskById(id);
         return ResponseEntity.ok(tasks);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTaskById(@PathVariable Long id,@RequestBody Task task){
-        Task userUpdate = taskService.UpdateTaskById(id,task);
+    public ResponseEntity<TaskResponseDto> updateTaskById(@PathVariable Long id,@Valid @RequestBody TaskRequestDto requestDto){
+        TaskResponseDto userUpdate = taskService.UpdateTaskById(id,requestDto);
         return ResponseEntity.ok(userUpdate);
     }
 
@@ -55,16 +57,16 @@ public class TaskController {
     }
 
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<Task>>  getTaskByStatus(@PathVariable Status status){
+    public ResponseEntity<List<TaskResponseDto>>  getTaskByStatus(@PathVariable Status status){
 
-        List<Task> taskStatus = taskService.getTaskByStatus(status);
+        List<TaskResponseDto> taskStatus = taskService.getTaskByStatus(status);
         return  ResponseEntity.ok(taskStatus);
     }
 
     @GetMapping("/priority/{priority}")
-    public ResponseEntity<List<Task>> getTaskByPriority(@PathVariable priority priority){
+    public ResponseEntity<List<TaskResponseDto>> getTaskByPriority(@PathVariable priority priority){
 
-        List<Task> taskPriority = taskService.getTaskByPriority(priority);
+        List<TaskResponseDto> taskPriority = taskService.getTaskByPriority(priority);
         return ResponseEntity.ok(taskPriority);
     }
 
